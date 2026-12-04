@@ -1,0 +1,240 @@
+<!doctype html>
+<!--
+  PLANTILLA · Examen PAU Matemàtiques II (estilo UIB) — modelo de práctica no oficial.
+
+  Cómo usarla:
+  - Copia este archivo y sustituye el contenido de cada <div class="pagina">.
+  - Una <div class="pagina"> = una hoja A4. Reparte el contenido como los modelos oficiales (normalmente 3 páginas).
+    Si una página se desborda, al abrirla en el navegador aparece marcada en rojo: mueve contenido a la siguiente.
+  - Fórmulas en LaTeX: en línea \( ... \), destacadas \[ ... \]. Se renderizan con KaTeX (requiere internet).
+    Las fórmulas destacadas van FUERA de los <p> (cierra el párrafo antes de \[ y abre otro después):
+    dentro de un <p> justificado, WebKit estira la línea anterior y deja huecos enormes entre palabras.
+  - Opciones: la etiqueta va dentro del primer párrafo: <p><span class="etiqueta">P4.1</span>Texto…</p>
+    (así queda en la misma línea base que el texto aunque haya fracciones altas).
+  - PDF: swift scripts/html_a_pdf.swift examen.html  (macOS, motor de Safari, A4 vectorial).
+  - Estructura que lee scripts/validar_examen.py:
+      <section class="problema" data-num="N"> ... </section>
+      dentro, opciones <div class="opcio" data-id="P4.1"> ... </div>
+      puntos SIEMPRE en <span class="punts">[1 punt]</span> (o [0.5 punts], [2 punts], [1 punto]...).
+      Si una pregunta se reparte entre dos páginas, repite la <section> con el mismo data-num (el validador suma).
+  - Solucionario: <body class="solucionari"> y usa <div class="solucio">, <div class="barem"> y <div class="errors">.
+  - Cambia la convocatoria, el "Model N", el idioma (lang) y el texto de la caja azul.
+-->
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matemàtiques II · Model 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --blau: #2f6db5;
+    --blau-clar: #e6eef8;
+    --text: #111;
+    --gris: #555;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #d9dde3; color: var(--text); }
+  body {
+    font-family: "Latin Modern Roman", "CMU Serif", "Computer Modern Serif", "Times New Roman", Georgia, serif;
+    font-size: 11.2pt; line-height: 1.38;
+  }
+  .pagina {
+    width: 210mm; height: 297mm; margin: 10mm auto; background: #fff;
+    padding: 12mm 20mm 14mm 20mm; position: relative; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    display: flex; flex-direction: column;
+  }
+  .pagina.desbordada { outline: 4px solid #d00; }
+  .capcalera { display: flex; align-items: stretch; gap: 3mm; padding-bottom: 4mm; border-bottom: 1.2px solid var(--blau); }
+  .institucio { width: 62mm; display: flex; align-items: center; gap: 3mm; font-family: Helvetica, Arial, sans-serif; }
+  .institucio .marca {
+    width: 13mm; height: 13mm; border: 1.6px solid var(--blau); border-radius: 2mm; transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center; flex: none; margin: 0 2mm;
+  }
+  .institucio .marca span { transform: rotate(-45deg); color: var(--blau); font-weight: 700; font-size: 8pt; }
+  .institucio .linia { border-left: 1px solid #999; padding-left: 3mm; color: var(--blau); font-size: 8.5pt; line-height: 1.25; }
+  .institucio .linia b { color: #1d3f6e; font-size: 9.5pt; display: block; }
+  .caixa { background: var(--blau-clar); color: var(--blau); display: flex; align-items: center; padding: 0 4mm; font-size: 10pt; min-height: 17mm; }
+  .caixa.materia { flex: 1; }
+  .caixa.model { width: 24mm; justify-content: center; }
+  .contingut { flex: 1; padding-top: 6mm; }
+  .peu { display: flex; justify-content: space-between; color: var(--blau); font-size: 10pt; padding-top: 3mm; }
+  .peu .num { letter-spacing: .5mm; }
+  .instruccions { text-indent: 6mm; text-align: justify; margin: 0 0 6mm 0; }
+  .instruccions p { margin: 0; }
+  h2.part { font-size: 11.2pt; font-weight: normal; margin: 6mm 0 3mm 6mm; display: inline-block; border-bottom: 1px solid #000; padding-right: 10mm; }
+  h2.part b { margin-right: 2mm; }
+  .problema { margin: 0 0 6mm 0; text-align: justify; }
+  .problema > p:first-child, .problema .titol { margin-top: 0; }
+  .problema p { margin: 1.5mm 0; }
+  .problema p { margin: 1.5mm 0; }
+  .titol b { margin-right: 1mm; }
+  .apartats { list-style: none; padding-left: 9mm; margin: 2mm 0; }
+  .apartats > li { margin: 0 0 2.2mm 0; text-indent: -6.5mm; padding-left: 0; }
+  .apartats > li > * { text-indent: 0; }
+  .punts { font-weight: bold; }
+  .opcio { margin: 4mm 0 2mm 0; padding-left: 10mm; }
+  .opcio .etiqueta { display: inline-block; width: 10mm; margin-left: -10mm; font-weight: bold; }
+  .katex-display { margin: 2.5mm 0; }
+  figure { margin: 3mm 0; display: flex; gap: 6mm; align-items: center; }
+  figure svg { flex: none; }
+  ul.dades { margin: 2mm 0; padding-left: 8mm; }
+  .no-oficial { position: absolute; bottom: 5mm; left: 0; right: 0; text-align: center; font-size: 7pt; color: #999; font-family: Helvetica, Arial, sans-serif; }
+
+  /* Solucionario */
+  body.solucionari .solucio { border-left: 3px solid var(--blau); padding: 1mm 0 1mm 4mm; margin: 2mm 0 3mm 0; }
+  body.solucionari .barem { background: #f3f6fa; border: 1px solid #cdd9ea; padding: 2mm 3mm; font-size: 9.8pt; margin: 2mm 0; }
+  body.solucionari .errors { background: #fdf4f2; border: 1px solid #efcfc7; padding: 2mm 3mm; font-size: 9.8pt; margin: 2mm 0 4mm 0; }
+  body.solucionari .temps { color: var(--gris); font-size: 9.5pt; font-style: italic; }
+  .solucio-final { font-weight: bold; }
+
+  @media print {
+    html, body { background: #fff; }
+    .pagina { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+    .pagina:last-child { page-break-after: auto; break-after: auto; }
+    .pagina.desbordada { outline: none; }
+  }
+  @media screen and (max-width: 820px) {
+    .pagina { width: auto; height: auto; min-height: 0; margin: 0 0 8px 0; padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PÀGINA 1 ============ -->
+<div class="pagina">
+  <header class="capcalera">
+    <div class="institucio">
+      <div class="marca"><span>PAU</span></div>
+      <div class="linia"><b>Model de pràctica</b>Proves d'accés<br>a la Universitat</div>
+    </div>
+    <div class="caixa materia">Matemàtiques II</div>
+    <div class="caixa model">Model 1</div>
+  </header>
+  <main class="contingut">
+    <div class="instruccions">
+      <p>La prova consta de cinc preguntes: les tres primeres obligatòries, i a la quarta i cinquena es pot triar entre dues opcions. En cas de contestar dos problemes d'una mateixa part, només s'avaluarà el primer. Vegeu la puntuació a cada exercici.</p>
+      <p>Justificau les respostes usant llenguatge matemàtic i/o no matemàtic, segons correspongui. Es permet utilitzar calculadora científica bàsica, però NO es permet l'ús de calculadores gràfiques ni programables, ni de dispositius que puguin transmetre o emmagatzemar informació. Es poden usar regles i bolígrafs de colors (excepte vermell i verd).</p>
+    </div>
+
+    <h2 class="part"><b>Part A.</b> (preguntes 1, 2 i 3). Contestau TOTES les preguntes d'aquesta part.</h2>
+
+    <section class="problema" data-num="1">
+      <p class="titol"><b>Problema 1. —</b> [Context de geometria a l'espai…]</p>
+      <ol class="apartats">
+        <li>(a) <span class="punts">[1 punt]</span> [Apartat…]</li>
+        <li>(b) <span class="punts">[1 punt]</span> [Apartat…]</li>
+      </ol>
+    </section>
+  </main>
+  <footer class="peu"><span>Convocatòria 2027</span><span class="num">| 1 / 3 |</span></footer>
+  <div class="no-oficial">Model de pràctica no oficial, elaborat seguint l'estructura publicada per la UIB.</div>
+</div>
+
+<!-- ============ PÀGINA 2 ============ -->
+<div class="pagina">
+  <header class="capcalera">
+    <div class="institucio">
+      <div class="marca"><span>PAU</span></div>
+      <div class="linia"><b>Model de pràctica</b>Proves d'accés<br>a la Universitat</div>
+    </div>
+    <div class="caixa materia">Matemàtiques II</div>
+    <div class="caixa model">Model 1</div>
+  </header>
+  <main class="contingut">
+    <section class="problema" data-num="2">
+      <p class="titol"><b>Problema 2. —</b> <span class="punts">[2 punts]</span> Sigui \( f(x)=\dfrac{4x^3}{x^2+1}\ln(x) \). Calcula \( \displaystyle\lim_{x\to 0^+} f(x) \).</p>
+    </section>
+
+    <section class="problema" data-num="3">
+      <p class="titol"><b>Problema 3. —</b> [Context de probabilitat…]</p>
+      <ol class="apartats">
+        <li>(a) <span class="punts">[0.5 punts]</span> […]</li>
+        <li>(b) <span class="punts">[1.5 punts]</span> […]</li>
+      </ol>
+    </section>
+
+    <h2 class="part"><b>Part B.</b> (preguntes 4 i 5).</h2>
+
+    <section class="problema" data-num="4">
+      <p class="titol"><b>Problema 4. —</b> Contestau només UNA de les següents preguntes (P4.1 o P4.2)</p>
+      <div class="opcio" data-id="P4.1">
+        <p><span class="etiqueta">P4.1</span>[Enunciat…]</p>
+        <ol class="apartats">
+          <li>(a) <span class="punts">[1 punt]</span> […]</li>
+          <li>(b) <span class="punts">[1 punt]</span> […]</li>
+        </ol>
+      </div>
+      <div class="opcio" data-id="P4.2">
+        <p><span class="etiqueta">P4.2</span><span class="punts">[2 punts]</span> [Enunciat…]</p>
+      </div>
+    </section>
+  </main>
+  <footer class="peu"><span>Convocatòria 2027</span><span class="num">| 2 / 3 |</span></footer>
+  <div class="no-oficial">Model de pràctica no oficial, elaborat seguint l'estructura publicada per la UIB.</div>
+</div>
+
+<!-- ============ PÀGINA 3 ============ -->
+<div class="pagina">
+  <header class="capcalera">
+    <div class="institucio">
+      <div class="marca"><span>PAU</span></div>
+      <div class="linia"><b>Model de pràctica</b>Proves d'accés<br>a la Universitat</div>
+    </div>
+    <div class="caixa materia">Matemàtiques II</div>
+    <div class="caixa model">Model 1</div>
+  </header>
+  <main class="contingut">
+    <section class="problema" data-num="5">
+      <p class="titol"><b>Problema 5. —</b> Contestau només UNA de les següents preguntes (P5.1 o P5.2)</p>
+      <div class="opcio" data-id="P5.1">
+        <p><span class="etiqueta">P5.1</span>Siguin \(A\) i \(B\) dues matrius \(3\times 3\) tals que \(A\) és invertible i</p>
+        \[ AB + A + I = 2A, \]
+        <p>amb \(I\) la matriu identitat de dimensió \(3\times3\).</p>
+        <ol class="apartats">
+          <li>(a) <span class="punts">[1 punt]</span> […]</li>
+          <li>(b) <span class="punts">[1 punt]</span> Siguin
+            \[ B=\begin{pmatrix}0&1&2\\1&1&1\\0&3&1\end{pmatrix}\quad\text{i}\quad \mathbf b=\begin{pmatrix}0\\1\\0\end{pmatrix}, \]
+            […]</li>
+        </ol>
+      </div>
+      <div class="opcio" data-id="P5.2">
+        <p><span class="etiqueta">P5.2</span><span class="punts">[2 punts]</span> […]</p>
+        \[ \begin{cases} x+y+z=3,\\ 2x+y+z=4,\\ x+y+mz=3, \end{cases} \]
+        <p>[…]</p>
+      </div>
+    </section>
+  </main>
+  <footer class="peu"><span></span><span class="num">3</span></footer>
+  <div class="no-oficial">Model de pràctica no oficial, elaborat seguint l'estructura publicada per la UIB.</div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    // Marca en rojo (solo en pantalla) las páginas cuyo contenido no cabe en un A4.
+    setTimeout(function () {
+      var wide = window.matchMedia("(min-width: 821px)").matches;
+      document.querySelectorAll(".pagina").forEach(function (p, i) {
+        if (wide && p.scrollHeight > p.clientHeight + 1) {
+          p.classList.add("desbordada");
+          console.warn("Pàgina " + (i + 1) + " desbordada");
+        }
+      });
+    }, 400);
+  });
+</script>
+</body>
+</html>
