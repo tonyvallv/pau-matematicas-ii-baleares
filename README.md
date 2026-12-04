@@ -1,4 +1,4 @@
-# PAU Matemáticas II · Illes Balears (UIB) — Skill para Claude
+# PAU Matemáticas II · Illes Balears (Illes Balears) — Skill para Claude
 
 Skill para Claude que genera **exámenes y ejercicios tipo PAU/PBAU de Matemáticas II de las Islas Baleares** con el formato de la UIB, con **solucionario y criterios de corrección**, y los entrega en **PDF**.
 
